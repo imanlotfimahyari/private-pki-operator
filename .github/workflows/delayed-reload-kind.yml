@@ -1,0 +1,24 @@
+name: Delayed TLS reload in kind
+on:
+  push:
+    branches: [ci/rotation-delayed-reload]
+permissions:
+  contents: read
+jobs:
+  rotation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ci/private-pki-operator/go.mod
+          cache: false
+      - name: Install kind
+        run: go install sigs.k8s.io/kind@v0.33.0
+      - name: Measure rotation with delayed workload reload
+        run: |
+          export PATH="$(go env GOPATH)/bin:$PATH"
+          python3 ci/private-pki-operator/hack/test-harness/delayed-reload.py
