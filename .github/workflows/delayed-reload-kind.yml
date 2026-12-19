@@ -1,7 +1,7 @@
-name: Delayed TLS reload in kind
+name: Independent cert-manager reload gates in kind
 on:
   push:
-    branches: [ci/rotation-delayed-reload]
+    branches: [validation/cert-manager-reload-gates]
 permissions:
   contents: read
 jobs:
@@ -18,7 +18,7 @@ jobs:
           cache: false
       - name: Install kind
         run: go install sigs.k8s.io/kind@v0.33.0
-      - name: Measure rotation with delayed workload reload
+      - name: Check client adoption, pre-switch rollback and retirement
         run: |
           export PATH="$(go env GOPATH)/bin:$PATH"
-          python3 ci/private-pki-operator/hack/test-harness/delayed-reload.py
+          python3 -u cert-manager-reload-gates.py
